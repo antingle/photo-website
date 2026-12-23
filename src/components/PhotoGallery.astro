@@ -50,6 +50,7 @@ const sizesFor = (p: Photo) =>
 
 <div
   data-gallery
+  role="group"
   aria-label={label}
   class:list={["gallery", { stack: stackOnPhone, "fit-portraits": portraitsPerRow }]}
   style={portraitsPerRow ? `--per-row: ${portraitsPerRow}` : undefined}

@@ -1,26 +1,37 @@
-# Fast, Responsive, Beautiful Photography Website
+# Anthony Ingle Photography
 
-👋 Hey this is my personal photography website that I use to advertise my services! I had a lot of fun building it!
+My personal photography website: landscapes, people, and a little about me.
 
-![Screenshot of Home Page](images/screenshot1.png)
+## Stack
 
-## Architecture
+- [Astro](https://astro.build), fully static, with view transitions
+- TypeScript and [Tailwind CSS](https://tailwindcss.com)
+- Photos stored and resized by [ImageKit](https://imagekit.io)
+- [PhotoSwipe](https://photoswipe.com) lightbox
+- Deployed on [Vercel](https://vercel.com)
 
-- The website is built using [Astro](https://astro.build) templates, Typescript scripts and TailwindCSS.
-- Simple packages such as [lazysizes](https://github.com/aFarkas/lazysizes) and [minimasonry](https://github.com/Spope/MiniMasonry.js) improve lazy loading and the gallery experience
-- Images are stored and served using [ImageKit CDN](https://imagekit.io)
-- The contact page sends transactional emails using [Brevo](https://brevo.com) (previously Sendinblue)
-- Booking links are linked to [Cal.com](https://cal.com)
-- The site is deployed on [Vercel](https://vercel.com)
+## Running it
 
-## Features
+```sh
+cp .env.example .env   # then add your ImageKit private key
+bun install
+bun dev
+```
 
-This architecture with Astro, ImageKit and more, makes for some pretty fantastic features.
+`bun run check`, `bun run lint` and `bun run format:check` verify the code.
 
-- [Astro view transitions](https://docs.astro.build/en/guides/view-transitions/) make navigating the SSR site a smooth experience
-- [ImageKit image transformations](https://docs.imagekit.io/features/image-transformations) allow for me to drag and drop full size images into ImageKit, who then can serve them with an exact pixel match size to the screen looking at the webpage
+## Photos
 
-## Notes
+Galleries are read from ImageKit when the site is built, so redeploy after uploading.
 
-- ImageKit has a fantastic writeup [here](https://imagekit.io/responsive-images/) on responsive images and techniques on how to best serve them. This was an immense help to me when setting up efficient image delivery.
-- If you want to copy my setup, my images are stored in `/portfolio/[category]` inside ImageKit
+| Folder                      | Where it shows                |
+| --------------------------- | ----------------------------- |
+| `portfolio/places/hero`     | Carousel at the top of Places |
+| `portfolio/places`          | Places gallery                |
+| `portfolio/portraits`       | People: Portraits             |
+| `portfolio/couples`         | People: Couples               |
+| `portfolio/graduation`      | People: Graduation            |
+| `portfolio/family`          | People: Families              |
+| `me` (file named `anthony`) | About photo                   |
+
+To give a photo alt text, set an `alt` custom metadata field on it in ImageKit.

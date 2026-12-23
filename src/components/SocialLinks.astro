@@ -3,10 +3,9 @@ import { EMAIL, INSTAGRAM } from "~/config";
 
 interface Props {
   class?: string;
-  iconSize?: number;
 }
 
-const { class: className, iconSize = 20 } = Astro.props;
+const { class: className } = Astro.props;
 ---
 
 <ul aria-label="Contact" class:list={["flex list-none", className]}>
@@ -19,8 +18,8 @@ const { class: className, iconSize = 20 } = Astro.props;
       class="inline-flex size-11 items-center justify-center text-ink hover:text-muted"
     >
       <svg
-        width={iconSize}
-        height={iconSize}
+        width="20"
+        height="20"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
@@ -40,8 +39,8 @@ const { class: className, iconSize = 20 } = Astro.props;
       class="inline-flex size-11 items-center justify-center text-ink hover:text-muted"
     >
       <svg
-        width={iconSize}
-        height={iconSize}
+        width="20"
+        height="20"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
