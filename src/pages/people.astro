@@ -20,17 +20,7 @@ const withPhotos = await Promise.all(
 <BaseLayout title="People" current="people">
   <h1 class="sr-only">People — portrait photography by Anthony Ingle</h1>
 
-  <Verse reference="Isaiah 64:8">
-    <p>
-      Yet <span class="lord">Lord</span>, you are our Father;
-      <br />
-      we are the clay, and you are our potter;
-      <br />
-      we all are the work of your hands.
-    </p>
-  </Verse>
-
-  <div class="flex flex-col gap-20 px-4 md:gap-28 md:px-16">
+  <div class="flex flex-col gap-20 px-4 pt-8 md:gap-28 md:px-16 md:pt-12">
     {withPhotos.map(({ id, title, photos }) => (
       <section aria-labelledby={id}>
         <SectionHeading id={id}>{title}</SectionHeading>
@@ -44,4 +34,14 @@ const withPhotos = await Promise.all(
       </section>
     ))}
   </div>
+
+  <Verse reference="Isaiah 64:8">
+    <p>
+      Yet <span class="lord">Lord</span>, you are our Father;
+      <br />
+      we are the clay, and you are our potter;
+      <br />
+      we all are the work of your hands.
+    </p>
+  </Verse>
 </BaseLayout>

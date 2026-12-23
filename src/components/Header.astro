@@ -240,6 +240,8 @@ const { current } = Astro.props;
 </style>
 
 <script>
+  import { onPageReady } from "~/lib/page-ready";
+
   const header = () => document.querySelector<HTMLElement>("[data-site-header]");
 
   // Liquid glass once the page scrolls; plain paper at the top.
@@ -254,7 +256,7 @@ const { current } = Astro.props;
     el.querySelector<HTMLElement>("#mobile-menu")?.toggleAttribute("inert", !open);
   };
 
-  document.addEventListener("astro:page-load", () => {
+  onPageReady(() => {
     updateScrolled();
     setMenu(false);
 

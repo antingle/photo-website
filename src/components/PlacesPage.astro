@@ -22,6 +22,19 @@ const gallery = (await listPhotos("portfolio/places")).filter((p) => p.name !== 
 <BaseLayout title="Places" current="places" canonical="/">
   <h1 class="sr-only">Places — landscape photography by Anthony Ingle</h1>
 
+  {heroes.length > 0 && (
+    <div class="pt-2 md:pt-2.5">
+      <Hero photos={heroes} fallbackAlt="Landscape photograph" scrollTarget="gallery" />
+    </div>
+  )}
+
+  <section class:list={["px-4 md:px-16", heroes.length > 0 ? "pt-10 md:pt-18" : "pt-2 md:pt-4"]}>
+    {/* The scroll margin leaves room for the sticky navbar. */}
+    <div id="gallery" class="scroll-mt-20 md:scroll-mt-24">
+      <PhotoGallery photos={gallery} label="Landscapes" fallbackAlt="Landscape photograph" />
+    </div>
+  </section>
+
   <Verse reference="Psalm 121:1–2">
     <p>
       I lift my eyes toward the mountains.
@@ -33,10 +46,4 @@ const gallery = (await listPhotos("portfolio/places")).filter((p) => p.name !== 
       the Maker of heaven and earth.
     </p>
   </Verse>
-
-  {heroes.length > 0 && <Hero photos={heroes} fallbackAlt="Landscape photograph" />}
-
-  <section class:list={["px-4 md:px-16", heroes.length > 0 ? "pt-10 md:pt-18" : "pt-2 md:pt-4"]}>
-    <PhotoGallery photos={gallery} label="Landscapes" fallbackAlt="Landscape photograph" />
-  </section>
 </BaseLayout>

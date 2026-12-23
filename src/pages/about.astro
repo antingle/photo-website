@@ -9,28 +9,37 @@ const me = await getPhoto("me", "anthony");
 <BaseLayout title="About" current="about">
   <section
     aria-labelledby="about-h"
-    class="flex flex-wrap items-start gap-10 px-5 pt-8 md:gap-18 md:px-16 md:pt-18"
+    class="flex flex-col gap-10 px-5 pt-8 md:flex-row md:items-start md:gap-18 md:px-16 md:pt-12"
   >
+    {/*
+     * Phones: full width. Laptops: sized by the screen's height (minus room for
+     * the navbar and a margin) so the whole photo fits on screen.
+     */}
     <img
       src={sized(me, 1080)}
       srcset={srcset(me)}
-      sizes="(max-width: 767px) 100vw, 540px"
+      sizes="(max-width: 767px) 100vw, 560px"
       width={me.width}
       height={me.height}
       alt="Anthony Ingle"
       loading="eager"
-      class="block w-full max-w-135 flex-[1_1_380px] bg-well bg-cover object-cover"
+      fetchpriority="high"
+      class="block w-full shrink-0 bg-well bg-cover object-cover md:h-[min(calc(100svh-9rem),820px)] md:w-auto md:max-w-[45%]"
       style={`aspect-ratio: ${me.ratio}; background-image: url(${placeholder(me)})`}
     />
 
-    <div class="max-w-145 flex-[1_1_420px] text-lg/relaxed md:pt-6">
+    <div class="max-w-145 flex-1 text-lg/relaxed md:pt-6">
       <h1 id="about-h" class="mb-7 font-serif text-[44px]/[1.05] md:text-[56px]">
         Hi, I'm Anthony.
       </h1>
       {/* TODO: finish the bio (landscapes, people, where you're based). */}
       <p class="mb-9">
-        One of my favorite things to hold in my hands is my camera. I love capturing moments that
-        will be remembered forever.
+        One of my favorite things to hold in my hands is a camera. It forces me to pay attention to
+        the life around me. It means waking up early for the light to land just right on the
+        mountains. Or waiting for the fog to clear for the perfect picture. Other days it's
+        capturing my friends and family in a moment they can look back forever on. Either way, I'm
+        reminded that the earth and the people on it are God's handiwork, and that beauty is worth
+        slowing down for.
       </p>
       <div class="flex flex-col gap-1.5 border-t border-line pt-6 text-base">
         <span class="text-xs font-medium tracking-[0.16em] text-muted uppercase">Say hello</span>

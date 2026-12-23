@@ -151,8 +151,7 @@ const sizesFor = (p: Photo) =>
 <script>
   import PhotoSwipeLightbox from "photoswipe/lightbox";
   import "photoswipe/style.css";
-
-  let lightboxes: PhotoSwipeLightbox[] = [];
+  import { onPageReady } from "~/lib/page-ready";
 
   // Reveal each photo once as it enters the viewport; photos arriving together
   // (e.g. a row on desktop) come in one after another.
@@ -170,26 +169,27 @@ const sizesFor = (p: Photo) =>
     { rootMargin: "0px 0px -8% 0px" }
   );
 
-  document.addEventListener("astro:page-load", () => {
+  onPageReady(() => {
     document
       .querySelectorAll("[data-gallery] > a:not([data-shown])")
       .forEach((el) => reveal.observe(el));
 
-    lightboxes = [...document.querySelectorAll<HTMLElement>("[data-gallery]")].map((gallery) => {
-      const lightbox = new PhotoSwipeLightbox({
-        gallery,
-        children: "a",
-        bgOpacity: 0.97,
-        pswpModule: () => import("photoswipe"),
-      });
-      lightbox.init();
-      return lightbox;
-    });
-  });
+    const lightboxes = [...document.querySelectorAll<HTMLElement>("[data-gallery]")].map(
+      (gallery) => {
+        const lightbox = new PhotoSwipeLightbox({
+          gallery,
+          children: "a",
+          bgOpacity: 0.97,
+          pswpModule: () => import("photoswipe"),
+        });
+        lightbox.init();
+        return lightbox;
+      }
+    );
 
-  document.addEventListener("astro:before-swap", () => {
-    reveal.disconnect();
-    lightboxes.forEach((lightbox) => lightbox.destroy());
-    lightboxes = [];
+    return () => {
+      reveal.disconnect();
+      lightboxes.forEach((lightbox) => lightbox.destroy());
+    };
   });
 </script>

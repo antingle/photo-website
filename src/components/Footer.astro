@@ -1,17 +1,14 @@
 ---
 /**
- * A quiet, centered sign-off. The short rule echoes the ones around each
- * verse reference, so the footer reads as part of the same design.
+ * A quiet, centered sign-off, set apart from the page by space alone.
  */
 import SocialLinks from "~/components/SocialLinks.astro";
 import Wordmark from "~/components/Wordmark.astro";
 import { LINKS, NAME } from "~/config";
 ---
 
-<footer class="mt-28 flex flex-col items-center px-6 pb-10 text-center md:mt-40 md:pb-12">
-  <span aria-hidden="true" class="block h-px w-10 bg-rule"></span>
-
-  <Wordmark class="mt-10" />
+<footer class="mt-24 flex flex-col items-center px-6 pb-10 text-center md:mt-28 md:pb-12">
+  <Wordmark />
 
   <nav aria-label="Footer" class="mt-5">
     <ul class="flex list-none flex-wrap justify-center gap-x-8 gap-y-2 text-[15px] text-muted">

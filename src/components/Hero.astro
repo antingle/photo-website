@@ -10,17 +10,19 @@ interface Props {
   photos: Photo[];
   /** Used when a photo has no "alt" custom metadata in ImageKit. */
   fallbackAlt: string;
+  /** Id of the element the down arrow scrolls to. No arrow without it. */
+  scrollTarget?: string;
 }
 
-const { photos, fallbackAlt } = Astro.props;
+const { photos, fallbackAlt, scrollTarget } = Astro.props;
 const multiple = photos.length > 1;
 
 // The hero is cropped to fill a fixed height (object-fit: cover). On tall
 // screens that crop is wider than the viewport, so the browser must be told
 // the drawn width (height × aspect ratio), not 100vw, or it picks a file too
 // small and the photo looks soft. Keep the vh values in sync with the classes below.
-const PHONE_HEIGHT_VH = 78;
-const DESKTOP_HEIGHT_VH = 88;
+const PHONE_HEIGHT_VH = 92;
+const DESKTOP_HEIGHT_VH = 92;
 const sizesFor = (photo: Photo) =>
   [
     `(max-width: 767px) ${Math.ceil(PHONE_HEIGHT_VH * photo.ratio)}vh`,
@@ -37,27 +39,50 @@ const pad = (n: number) => String(n).padStart(2, "0");
   aria-label="Featured photos"
   class="relative"
 >
-  <div
-    data-track
-    class="relative h-[78svh] touch-pan-y overflow-hidden bg-well md:h-[clamp(480px,88vh,980px)]"
-  >
-    {photos.map((photo, i) => (
-      <img
-        data-slide
-        src={sized(photo, 1920)}
-        srcset={srcset(photo)}
-        sizes={sizesFor(photo)}
-        width={photo.width}
-        height={photo.height}
-        alt={photo.alt || fallbackAlt}
-        aria-hidden={i === 0 ? undefined : "true"}
-        loading={i === 0 ? "eager" : "lazy"}
-        fetchpriority={i === 0 ? "high" : "low"}
-        decoding="async"
-        class="slide absolute inset-0 block size-full bg-cover object-cover object-[58%_center] md:object-center"
-        style={`background-image: url(${placeholder(photo)})`}
-      />
-    ))}
+  <div class="relative">
+    <div
+      data-track
+      class="relative h-[calc(100svh-4.5rem)] min-h-80 touch-pan-y overflow-hidden bg-well md:h-[calc(100svh-5.5rem)]"
+    >
+      {photos.map((photo, i) => (
+        <img
+          data-slide
+          src={sized(photo, 1920)}
+          srcset={srcset(photo)}
+          sizes={sizesFor(photo)}
+          width={photo.width}
+          height={photo.height}
+          alt={photo.alt || fallbackAlt}
+          aria-hidden={i === 0 ? undefined : "true"}
+          loading={i === 0 ? "eager" : "lazy"}
+          fetchpriority={i === 0 ? "high" : "low"}
+          decoding="async"
+          class="slide absolute inset-0 block size-full bg-cover object-cover object-[58%_center] md:object-center"
+          style={`background-image: url(${placeholder(photo)})`}
+        />
+      ))}
+    </div>
+
+    {scrollTarget && (
+      <button
+        type="button"
+        data-scroll-to={scrollTarget}
+        aria-label="Scroll to the photos"
+        class="absolute bottom-3 left-1/2 z-10 inline-flex size-12 -translate-x-1/2 items-center justify-center text-white drop-shadow-[0_1px_3px_rgb(0_0_0/0.55)] md:bottom-5"
+      >
+        <svg
+          width="28"
+          height="28"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          aria-hidden="true"
+        >
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
+    )}
   </div>
 
   {multiple && (
@@ -142,7 +167,10 @@ const pad = (n: number) => String(n).padStart(2, "0");
 </style>
 
 <script>
+  import { onPageReady } from "~/lib/page-ready";
+
   const INTERVAL_MS = 6000;
+  const SCROLL_MS = 1200;
   const WIPE = "clip-path 1.1s cubic-bezier(0.65, 0, 0.35, 1)";
   const HIDDEN_RIGHT = "inset(0 0 0 100%)";
   const HIDDEN_LEFT = "inset(0 100% 0 0)";
@@ -244,14 +272,51 @@ const pad = (n: number) => String(n).padStart(2, "0");
     };
   }
 
-  let cleanups: (() => void)[] = [];
+  // The browser's own smooth scroll has a fixed, quick pace, so animate it here.
+  // Any touch, wheel or key press hands control straight back to the visitor.
+  function glideTo(target: HTMLElement) {
+    const from = window.scrollY;
+    const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+    const distance = target.getBoundingClientRect().top - margin;
+    const controller = new AbortController();
+    const { signal } = controller;
+    let started: number | undefined;
+    let frame = 0;
 
-  document.addEventListener("astro:page-load", () => {
-    cleanups = [...document.querySelectorAll<HTMLElement>("[data-carousel]")].map(setUpCarousel);
-  });
+    const cancel = () => {
+      cancelAnimationFrame(frame);
+      controller.abort();
+    };
+    ["wheel", "touchstart", "pointerdown", "keydown"].forEach((type) =>
+      window.addEventListener(type, cancel, { passive: true, signal })
+    );
+    document.addEventListener("astro:before-swap", cancel, { signal });
 
-  document.addEventListener("astro:before-swap", () => {
-    cleanups.forEach((cleanup) => cleanup());
-    cleanups = [];
+    const tick = (now: number) => {
+      started ??= now;
+      const t = Math.min((now - started) / SCROLL_MS, 1);
+      const eased = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+      window.scrollTo({ top: from + distance * eased, behavior: "instant" });
+      if (t < 1) frame = requestAnimationFrame(tick);
+      else controller.abort();
+    };
+    frame = requestAnimationFrame(tick);
+  }
+
+  function setUpScrollButton(button: HTMLButtonElement) {
+    button.addEventListener("click", () => {
+      const target = document.getElementById(button.dataset.scrollTo!);
+      if (!target) return;
+      if (reduceMotion()) target.scrollIntoView();
+      else glideTo(target);
+    });
+  }
+
+  onPageReady(() => {
+    document.querySelectorAll<HTMLButtonElement>("[data-scroll-to]").forEach(setUpScrollButton);
+    const cleanups = [...document.querySelectorAll<HTMLElement>("[data-carousel]")].map(
+      setUpCarousel
+    );
+    return () => cleanups.forEach((cleanup) => cleanup());
   });
 </script>
